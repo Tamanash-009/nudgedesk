@@ -2,7 +2,7 @@
 
 **Never lose the next step.** A private, local-first response workspace for freelancers, student ambassadors, and community organizers.
 
-> Release status: locally verified source bundle. There is no public deployment yet.
+> **Live demo:** [NudgeDesk](https://nudgedesk-nine.vercel.app/). Local-first static app; no automatic mail or reminders.
 
 ## App preview
 
