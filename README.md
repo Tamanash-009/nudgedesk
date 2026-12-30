@@ -65,7 +65,7 @@ npm start
 # open http://localhost:4173
 ```
 
-Use HTTP localhost or HTTPS for service worker and PWA installation support. To deploy later, choose a static web host; serve this root directory, without a build step. Do not set or expose environment secrets.
+Use HTTP localhost or HTTPS for service worker and PWA installation support. For production, run `npm run build` and serve `dist/`, containing only the verified runtime assets. Do not set or expose environment secrets.
 
 ## Checks and limits
 
