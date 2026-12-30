@@ -1,0 +1,14 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {validate,merge,parseBackup,dueState,sorted,csv,markdown} from '../model.mjs';
+const row={id:'1',organization:'Test Org',title:'Test role',kind:'Freelance',stage:'Waiting',due:'2026-12-29',lastContact:'2026-12-28',nextAction:'Follow up',contact:'secret@example.test',notes:'Private note'};
+test('valid local due date',()=>assert.equal(dueState(validate(row),'2026-12-29'),'Today'));
+test('invalid leap date rejected',()=>assert.throws(()=>validate({...row,due:'2026-02-29'})));
+test('invalid stage rejected',()=>assert.throws(()=>validate({...row,stage:'Magic'})));
+test('dedupe case and whitespace',()=>assert.equal(merge([row],[{...row,id:'2',organization:' test  org '}]).skipped,1));
+test('same id skipped',()=>assert.equal(merge([row],[{...row,title:'Different'}]).records.length,1));
+test('invalid backup rejected',()=>assert.throws(()=>parseBackup('{"version":2,"records":[]}')));
+test('backup roundtrip',()=>assert.deepEqual(parseBackup(JSON.stringify({version:1,records:[row]})),[row]));
+test('closed ignores due',()=>assert.equal(dueState({...row,stage:'Closed'},'2026-12-30'),'Closed'));
+test('sort overdue before upcoming',()=>assert.equal(sorted([{...row,id:'2',due:'2027-01-01'},row],'2026-12-30')[0].id,'1'));
+test('CSV formula neutralized and private omitted',()=>{let out=csv([{...row,organization:'=2+2'}]);assert.ok(out.includes("'=2+2"));assert.ok(!out.includes('secret'));assert.ok(!out.includes('Private note'))});
+test('Markdown escapes pipes and omits notes',()=>{let out=markdown([{...row,title:'A|B <C>'}]);assert.ok(out.includes('A\\|B &lt;C&gt;'));assert.ok(!out.includes('Private note'))});
+test('non string fields rejected',()=>assert.throws(()=>validate({...row,notes:{}})));
